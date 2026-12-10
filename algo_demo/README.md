@@ -67,13 +67,16 @@ algo_demo/
 │   ├── app.py               # 主窗口 + Notebook
 │   ├── tab_mode.py          # 众数页签
 │   ├── tab_obst.py          # OBST 页签（含 Canvas 画树）
-│   ├── tab_job.py           # 作业页签（含甘特图）
-│   └── tab_test.py          # 单元测试面板
+│   ├── tab_job.py           # 作业页签（含甘特图与迁移场景子页签）
+│   ├── tab_test.py          # 单元测试面板
+│   └── scenarios/           # 应用场景（纯逻辑，不依赖 tkinter）
+│       └── pqc_migration.py # 后量子密码迁移规划（作业排序映射）
 ├── tests/                   # 单元测试
 │   ├── __init__.py
 │   ├── test_mode.py
 │   ├── test_obst.py
-│   └── test_job_schedule.py
+│   ├── test_job_schedule.py
+│   └── test_pqc_migration.py # 迁移场景用例（示例数据）
 ├── docs/
 │   ├── progress_log.md      # 开发进度记录
 │   ├── risk_log.md          # 风险记录
@@ -171,7 +174,9 @@ q = 0.05 0.10 0.05 0.05 0.05 0.10
 | `tests/test_mode.py` | 14 | 指导书示例、并列众数、n=1、全相同、大 n 性能、空/非整数/浮点/布尔、与 Counter 随机对拍 200 组 |
 | `tests/test_obst.py` | 13 | 指导书与 CLRS 示例、口径相差 Σq、n=1、结构描述、长度/负数/和≠1/非数字、与暴力枚举随机对拍 200 组 |
 | `tests/test_job_schedule.py` | 17 | 指导书示例、稳定排序、n=1、全时限 1、时限极大、快照开关、n=999 性能、异常输入、与朴素贪心随机对拍 200 组 |
-| 合计 | 44 | — |
+| 算法层小计 | 44 | 原有三个算法的用例保持全部通过 |
+| `tests/test_pqc_migration.py` | 17 | 年份→时限换算、6 条示例排期、并列时限推迟、自定义基准年、非法输入 |
+| 合计 | 61 | 44 项原有算法用例 + 17 项迁移场景用例 |
 
 ### 4.2 运行与结果
 
@@ -183,12 +188,12 @@ python -m unittest discover -s tests -v
 最近一次运行结果：
 
 ```
-Ran 44 tests in 0.15s
+Ran 61 tests in 0.11s
 
 OK
 ```
 
-也可在界面「单元测试」页签一键运行，统计显示为 `共 44 项：通过 44，失败 0，错误 0，跳过 0`。
+也可在界面「单元测试」页签一键运行，统计显示为 `共 61 项：通过 61，失败 0，错误 0，跳过 0`。其中原有算法层 44 项始终全部通过。
 
 ---
 
@@ -226,7 +231,7 @@ textbook_cost = cost − Σq
 | `01_mode.png` | 众数页：众数结果、Counter 对拍、排序序列高亮、递归日志 |
 | `02_obst.png` | OBST 页：指导书口径主结果、CLRS 口径、三表、最优树 |
 | `03_job.png` | 作业排序页：总收益、双序列、甘特图、parent 变化 |
-| `04_test.png` | 单元测试页：一键运行 44 项全部通过 |
+| `04_test.png` | 单元测试页：一键运行全部通过（截图为加入迁移场景用例前的 44 项） |
 
 当前截图：
 
@@ -265,3 +270,30 @@ textbook_cost = cost − Σq
 # 生成提交包与报告（示例学号姓名）
 python scripts/make_submission.py --sid 20230001 --name 张三
 ```
+
+---
+
+## 8. 应用背景：后量子密码迁移（场景说明）
+
+2026-10-27，美国国家标准与技术研究院（NIST）发布 NIST IR 8547
+《Transition to Post-Quantum Cryptography Standards》，给出从量子易受攻击的
+公钥算法（如 RSA、ECC）向后量子密码（PQC）标准迁移的路线与时间表：RSA/ECC
+等公钥算法计划在 2030 年后弃用、2035 年后禁用。具体日期与适用范围以官方原文为准。
+
+官方来源：
+
+- NIST 发布页：https://www.nist.gov/publications/transition-post-quantum-cryptography-standards
+- DOI：https://doi.org/10.6028/NIST.IR.8547
+- 报告 PDF：https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8547.pdf
+
+本项目把三个算法映射到该迁移工作流，当前已实现第 1 个场景：
+
+| 算法 | 场景角色 | 状态 |
+|---|---|---|
+| 作业排序（贪心 + 并查集） | 给待迁移系统排期：截止年份→时限，风险分值→收益 | 已实现（作业排序页“应用场景”子页签） |
+| 最优二叉搜索树（DP） | 按算法出现频率组织弃用状态查询 | 规划中 |
+| 众数（分治） | 统计握手日志中最常用的旧算法 | 规划中 |
+
+> 重要说明：场景中内置的系统清单、截止年份、风险分值、算法频率等**均为示例数据**，
+> 仅用于课堂演示算法思想，不代表任何真实资产、真实风险评分或真实统计结论。
+> 界面对示例数据做了显著标注。
