@@ -398,6 +398,7 @@ class PqcObstPanel(BaseTab):
         self.name_entry: ttk.Entry
         self.freq_entry: ttk.Entry
         self.obst_label: ttk.Label
+        self.balanced_label: ttk.Label
         self.alpha_label: ttk.Label
         self.improve_label: ttk.Label
         self.height_label: ttk.Label
@@ -467,9 +468,9 @@ class PqcObstPanel(BaseTab):
     # ---- 结果区 ----
     def build_result(self, parent: ttk.Frame) -> None:
         parent.columnconfigure(0, weight=1)
-        parent.rowconfigure(5, weight=1)
+        parent.rowconfigure(6, weight=1)
 
-        ttk.Label(parent, text="OBST 平均比较次数", style="KeyValue.TLabel").grid(
+        ttk.Label(parent, text="三种树的平均比较次数", style="KeyValue.TLabel").grid(
             row=0, column=0, sticky="w"
         )
         self.obst_label = ttk.Label(
@@ -477,28 +478,31 @@ class PqcObstPanel(BaseTab):
         )
         self.obst_label.grid(row=1, column=0, sticky="w", pady=(0, 2))
 
-        self.alpha_label = ttk.Label(parent, text="字母序普通 BST 平均比较次数：（尚未运行）")
-        self.alpha_label.grid(row=2, column=0, sticky="w")
-        self.improve_label = ttk.Label(parent, text="相对改善：（尚未运行）")
-        self.improve_label.grid(row=3, column=0, sticky="w")
-        self.height_label = ttk.Label(parent, text="树高（OBST / 字母序）：（尚未运行）")
-        self.height_label.grid(row=4, column=0, sticky="w", pady=(0, 6))
+        self.balanced_label = ttk.Label(parent, text="平衡 BST：（尚未运行）")
+        self.balanced_label.grid(row=2, column=0, sticky="w")
+        self.alpha_label = ttk.Label(parent, text="字母序退化链：（尚未运行）")
+        self.alpha_label.grid(row=3, column=0, sticky="w")
+        self.improve_label = ttk.Label(parent, text="相对退化链改善：（尚未运行）")
+        self.improve_label.grid(row=4, column=0, sticky="w")
+        self.height_label = ttk.Label(parent, text="树高（OBST / 平衡 / 退化链）：（尚未运行）")
+        self.height_label.grid(row=5, column=0, sticky="w", pady=(0, 6))
 
         depth_frame = ttk.LabelFrame(parent, text="逐算法深度对比（示例数据）", padding=4)
-        depth_frame.grid(row=5, column=0, sticky="nsew")
+        depth_frame.grid(row=6, column=0, sticky="nsew")
         depth_frame.columnconfigure(0, weight=1)
         depth_frame.rowconfigure(0, weight=1)
         self.depth_tree = ttk.Treeview(
             depth_frame,
-            columns=("name", "prob", "obst", "alpha"),
+            columns=("name", "prob", "obst", "balanced", "alpha"),
             show="headings",
             height=10,
         )
         for key, text, width, anchor in (
-            ("name", "算法名", 180, "w"),
-            ("prob", "归一化概率", 110, "center"),
-            ("obst", "OBST 深度", 100, "center"),
-            ("alpha", "字母序深度", 110, "center"),
+            ("name", "算法名", 160, "w"),
+            ("prob", "归一化概率", 95, "center"),
+            ("obst", "OBST 深度", 85, "center"),
+            ("balanced", "平衡深度", 85, "center"),
+            ("alpha", "退化链深度", 95, "center"),
         ):
             self.depth_tree.heading(key, text=text)
             self.depth_tree.column(key, width=width, anchor=anchor)
@@ -567,20 +571,31 @@ class PqcObstPanel(BaseTab):
         self._render(result)
 
     def _render(self, result: ObstScenarioResult) -> None:
-        self.obst_label.configure(text=f"{result.obst_cost:.4f}")
+        self.obst_label.configure(
+            text=f"OBST：{result.obst_cost:.4f}（树高 {result.obst_height}）"
+        )
+        self.balanced_label.configure(
+            text=(
+                f"平衡 BST：{result.balanced_cost:.4f}"
+                f"（树高 {result.balanced_height}）"
+            )
+        )
         self.alpha_label.configure(
-            text=f"字母序普通 BST 平均比较次数：{result.alphabetic_cost:.4f}"
+            text=(
+                f"字母序退化链：{result.alphabetic_cost:.4f}"
+                f"（树高 {result.alphabetic_height}）"
+            )
         )
         self.improve_label.configure(
             text=(
-                f"相对改善：{result.improvement:.4f}"
+                f"相对退化链改善：{result.improvement:.4f}"
                 f"（{result.improvement_ratio * 100:.2f}%）"
             )
         )
         self.height_label.configure(
             text=(
-                f"树高（OBST / 字母序）：{result.obst_height} / "
-                f"{result.alphabetic_height}"
+                f"树高（OBST / 平衡 / 退化链）：{result.obst_height} / "
+                f"{result.balanced_height} / {result.alphabetic_height}"
             )
         )
 
@@ -593,6 +608,7 @@ class PqcObstPanel(BaseTab):
                     entry.name,
                     f"{entry.probability:.4f}",
                     entry.obst_depth,
+                    entry.balanced_depth,
                     entry.alphabetic_depth,
                 ),
             )
@@ -607,11 +623,15 @@ class PqcObstPanel(BaseTab):
             f"[OBST] 平均比较次数 = {result.obst_cost:.4f}，树高 = {result.obst_height}。"
         )
         self.append_log(
-            f"[字母序普通 BST] 平均比较次数 = {result.alphabetic_cost:.4f}，"
+            f"[平衡 BST] 平均比较次数 = {result.balanced_cost:.4f}，"
+            f"树高 = {result.balanced_height}。"
+        )
+        self.append_log(
+            f"[字母序退化链] 平均比较次数 = {result.alphabetic_cost:.4f}，"
             f"树高 = {result.alphabetic_height}。"
         )
         self.append_log(
-            f"[改善] 相对字母序退化链减少 {result.improvement:.4f} 次比较"
+            f"[改善] 相对退化链减少 {result.improvement:.4f} 次比较"
             f"（{result.improvement_ratio * 100:.2f}%）。"
         )
 
@@ -620,9 +640,10 @@ class PqcObstPanel(BaseTab):
         self.items_tree.delete(*self.items_tree.get_children())
         self.depth_tree.delete(*self.depth_tree.get_children())
         self.obst_label.configure(text="（尚未运行）")
-        self.alpha_label.configure(text="字母序普通 BST 平均比较次数：（尚未运行）")
-        self.improve_label.configure(text="相对改善：（尚未运行）")
-        self.height_label.configure(text="树高（OBST / 字母序）：（尚未运行）")
+        self.balanced_label.configure(text="平衡 BST：（尚未运行）")
+        self.alpha_label.configure(text="字母序退化链：（尚未运行）")
+        self.improve_label.configure(text="相对退化链改善：（尚未运行）")
+        self.height_label.configure(text="树高（OBST / 平衡 / 退化链）：（尚未运行）")
         self._last_result = None
 
     def load_example(self) -> None:

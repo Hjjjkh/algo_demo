@@ -48,9 +48,29 @@ class TestExample(unittest.TestCase):
         self.assertGreater(self.result.improvement, 0.0)
         self.assertGreater(self.result.improvement_ratio, 0.0)
 
+    def test_three_way_order(self) -> None:
+        # 最优 BST ≤ 平衡 BST ≤ 字母序退化链
+        self.assertLessEqual(self.result.obst_cost, self.result.balanced_cost)
+        self.assertLessEqual(self.result.balanced_cost, self.result.alphabetic_cost)
+
     def test_heights(self) -> None:
         self.assertEqual(self.result.alphabetic_height, 7)
+        self.assertEqual(self.result.balanced_height, 3)
         self.assertLessEqual(self.result.obst_height, self.result.alphabetic_height)
+        self.assertLess(self.result.balanced_height, self.result.alphabetic_height)
+
+    def test_balanced_cost_formula(self) -> None:
+        expected = sum(
+            entry.probability * (entry.balanced_depth + 1)
+            for entry in self.result.entries
+        )
+        self.assertAlmostEqual(self.result.balanced_cost, expected, places=9)
+
+    def test_balanced_root_is_median(self) -> None:
+        root = min(self.result.entries, key=lambda entry: entry.balanced_depth)
+        self.assertEqual(root.balanced_depth, 0)
+        median_index = (len(self.result.entries) - 1) // 2
+        self.assertEqual(root.name, self.result.entries[median_index].name)
 
     def test_alphabetic_chain_depths(self) -> None:
         depths = [entry.alphabetic_depth for entry in self.result.entries]

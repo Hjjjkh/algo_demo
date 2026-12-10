@@ -5,10 +5,11 @@
 - 每个算法名 = 一个关键字（按字典序排列）；
 - 算法出现频率 = 关键字权重，归一化为概率 p[1..n]；
 - 场景不涉及失败搜索，虚结点概率 q 全取 0；
-- 对比对象为“按字母序依次插入、未做平衡的普通二叉搜索树”。
+- 对比三个对象：字母序依次插入的退化链、按字典序取中位数建立的平衡 BST、
+  以及按频率加权的最优二叉搜索树（OBST）。
 
-输出两棵树的平均比较次数（成功搜索，深度 + 1 口径）与每个关键字深度，
-用于说明按频率加权的 OBST 明显优于字母序退化链。
+输出三种树的平均比较次数（成功搜索，深度 + 1 口径）与每个关键字深度，
+用于说明按频率加权的 OBST 不劣于平衡 BST，且明显优于字母序退化链。
 
 政策背景与官方来源见项目 README 的“应用背景”一节。
 本模块只依赖标准库与 ``algorithms.obst``，不导入任何 GUI 库。
@@ -49,18 +50,24 @@ class DepthEntry:
         frequency: 原始示例频率。
         probability: 归一化后的概率。
         obst_depth: 在最优二叉搜索树中的深度（根为 0）。
-        alphabetic_depth: 在字母序普通 BST 中的深度（根为 0）。
+        balanced_depth: 在字母序平衡 BST 中的深度（根为 0）。
+        alphabetic_depth: 在字母序依次插入的退化链中的深度（根为 0）。
     """
 
     name: str
     frequency: float
     probability: float
     obst_depth: int
+    balanced_depth: int
     alphabetic_depth: int
 
     @property
     def obst_comparisons(self) -> float:
         return self.probability * (self.obst_depth + 1)
+
+    @property
+    def balanced_comparisons(self) -> float:
+        return self.probability * (self.balanced_depth + 1)
 
     @property
     def alphabetic_comparisons(self) -> float:
@@ -74,20 +81,24 @@ class ObstScenarioResult:
     Attributes:
         entries: 按字典序排列的每个算法对比数据。
         obst_cost: 最优二叉搜索树平均比较次数（成功搜索，深度 + 1）。
-        alphabetic_cost: 字母序普通 BST 平均比较次数。
-        improvement: 相对改善量 = alphabetic_cost − obst_cost。
-        improvement_ratio: 相对改善比例 = improvement / alphabetic_cost。
+        balanced_cost: 字母序平衡 BST 平均比较次数。
+        alphabetic_cost: 字母序退化链平均比较次数。
+        improvement: 相对退化链改善量 = alphabetic_cost − obst_cost。
+        improvement_ratio: 相对退化链改善比例 = improvement / alphabetic_cost。
         obst_height: 最优树高度（最大深度）。
-        alphabetic_height: 字母序树高度（最大深度）。
+        balanced_height: 平衡树高度（最大深度）。
+        alphabetic_height: 退化链高度（最大深度）。
         raw: 底层 OBST 原始结果。
     """
 
     entries: List[DepthEntry]
     obst_cost: float
+    balanced_cost: float
     alphabetic_cost: float
     improvement: float
     improvement_ratio: float
     obst_height: int
+    balanced_height: int
     alphabetic_height: int
     raw: OBSTResult
 
@@ -142,6 +153,31 @@ def _alphabetic_depths(names: Sequence[str]) -> Dict[str, int]:
     return depths
 
 
+def _balanced_depths(names: Sequence[str]) -> Dict[str, int]:
+    """按字典序取中位数作根，递归构建平衡 BST 并返回每个关键字深度。
+
+    Args:
+        names: 已按字典序升序排列且唯一的算法名。
+
+    Returns:
+        算法名 -> 深度（根为 0）。
+
+    Time: O(n)。
+    """
+    depths: Dict[str, int] = {}
+
+    def build(lo: int, hi: int, depth: int) -> None:
+        if lo > hi:
+            return
+        mid = (lo + hi) // 2
+        depths[names[mid]] = depth
+        build(lo, mid - 1, depth + 1)
+        build(mid + 1, hi, depth + 1)
+
+    build(0, len(names) - 1, 0)
+    return depths
+
+
 def build_obst_scenario(items: Sequence[AlgorithmFrequency]) -> ObstScenarioResult:
     """构建 OBST 场景并对比字母序普通 BST。
 
@@ -192,21 +228,23 @@ def build_obst_scenario(items: Sequence[AlgorithmFrequency]) -> ObstScenarioResu
     raw = optimal_bst(probabilities, q)
 
     alphabetic_depth = _alphabetic_depths(names)
+    balanced_depth = _balanced_depths(names)
     entries: List[DepthEntry] = []
     obst_cost = 0.0
+    balanced_cost = 0.0
     alphabetic_cost = 0.0
     for index, entry in enumerate(normalized, start=1):
         probability = probabilities[index - 1]
-        obst_depth = raw.key_depths[index]
-        alpha_depth = alphabetic_depth[entry.name]
         depth_entry = DepthEntry(
             name=entry.name,
             frequency=entry.frequency,
             probability=probability,
-            obst_depth=obst_depth,
-            alphabetic_depth=alpha_depth,
+            obst_depth=raw.key_depths[index],
+            balanced_depth=balanced_depth[entry.name],
+            alphabetic_depth=alphabetic_depth[entry.name],
         )
         obst_cost += depth_entry.obst_comparisons
+        balanced_cost += depth_entry.balanced_comparisons
         alphabetic_cost += depth_entry.alphabetic_comparisons
         entries.append(depth_entry)
 
@@ -215,10 +253,12 @@ def build_obst_scenario(items: Sequence[AlgorithmFrequency]) -> ObstScenarioResu
     return ObstScenarioResult(
         entries=entries,
         obst_cost=obst_cost,
+        balanced_cost=balanced_cost,
         alphabetic_cost=alphabetic_cost,
         improvement=improvement,
         improvement_ratio=ratio,
         obst_height=max(entry.obst_depth for entry in entries),
+        balanced_height=max(entry.balanced_depth for entry in entries),
         alphabetic_height=max(entry.alphabetic_depth for entry in entries),
         raw=raw,
     )
