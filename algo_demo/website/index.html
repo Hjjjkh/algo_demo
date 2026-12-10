@@ -28,7 +28,7 @@
         <li><a href="#algorithms">算法课题</a></li>
         <li><a href="#screenshots">界面截图</a></li>
         <li><a href="#highlights">技术亮点</a></li>
-        <li><a href="#download">下载与运行</a></li>
+        <li><a href="#download">运行与测试</a></li>
       </ul>
     </nav>
   </header>
@@ -47,25 +47,24 @@
           做成可交互、可验证、可演示的图形界面。
         </p>
         <div class="hero__actions">
-          <!-- 下载链接为占位符，请替换为你的 exe 真实下载地址 -->
-          <a class="btn btn--primary" href="#" data-placeholder="exe">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M12 3v12"></path>
-              <path d="M7 10l5 5 5-5"></path>
-              <path d="M5 21h14"></path>
-            </svg>
-            下载 exe
-          </a>
-          <!-- 源码包链接为占位符，请替换为你的源码包真实下载地址 -->
-          <a class="btn btn--ghost" href="#" data-placeholder="source">
+          <!-- 仓库地址占位符，请替换为源码仓库地址 -->
+          <a class="btn btn--primary" href="#" data-placeholder="repo">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M8 6l-5 6 5 6"></path>
               <path d="M16 6l5 6-5 6"></path>
             </svg>
-            查看源码包
+            查看源码与运行方式
+          </a>
+          <a class="btn btn--ghost" href="#download">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 5h16v14H4z"></path>
+              <path d="M8 9l3 3-3 3"></path>
+              <path d="M13 15h4"></path>
+            </svg>
+            运行与测试
           </a>
         </div>
-        <p class="hero__note">零第三方运行时依赖 · 44 项单元测试 · Windows exe 本机构建</p>
+        <p class="hero__note">零第三方运行时依赖 · 102 项单元测试 · 源码跨平台运行</p>
 
         <ul class="stats" aria-label="项目关键数据">
           <li class="stat">
@@ -73,7 +72,7 @@
             <span class="stat__label">算法课题</span>
           </li>
           <li class="stat">
-            <strong class="stat__value">44</strong>
+            <strong class="stat__value">102</strong>
             <span class="stat__label">单元测试</span>
           </li>
           <li class="stat">
@@ -207,9 +206,9 @@
                     data-full="assets/img/04_test.png"
                     aria-label="放大查看单元测试页截图">
               <img src="assets/img/04_test.png" loading="lazy" width="1280" height="820"
-                   alt="单元测试页签截图：点击运行全部测试后，界面显示共 44 项、通过 44、失败 0、错误 0、跳过 0。">
+                   alt="单元测试页签截图：点击运行全部测试后，界面显示全部测试通过。">
             </button>
-            <p class="gallery__caption">单元测试页：一键运行 44 项全部通过</p>
+            <p class="gallery__caption">单元测试页：一键运行全部通过</p>
           </li>
         </ul>
       </div>
@@ -241,7 +240,7 @@
                 <path d="M20 6L9 17l-5-5"></path>
               </svg>
             </span>
-            <h3 class="feature__title">44 项单元测试</h3>
+            <h3 class="feature__title">102 项单元测试</h3>
             <p>使用标准库 unittest，覆盖正常、边界、异常与随机对拍；命令行与界面均可一键运行。</p>
           </li>
           <li class="feature">
@@ -272,56 +271,40 @@
       </div>
     </section>
 
-    <!-- 5. 下载与运行 -->
+    <!-- 5. 运行与测试 -->
     <section id="download" class="section section--alt" aria-labelledby="download-title">
       <div class="container">
         <div class="section__head">
-          <p class="section__eyebrow">下载与运行</p>
-          <h2 id="download-title" class="section__title">两种方式开始使用</h2>
-          <p class="section__lead">Windows 可直接运行 exe，也可从源码启动。</p>
+          <p class="section__eyebrow">运行与测试</p>
+          <h2 id="download-title" class="section__title">从源码运行与验证</h2>
+          <p class="section__lead">本项目以源码形式分发；克隆仓库后使用 Python 标准库即可运行与自测。</p>
         </div>
         <div class="download-grid">
           <div class="download-block">
             <h3 class="download-block__title">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M4 4h16v12H4z"></path>
-                <path d="M2 20h20"></path>
+                <path d="M4 5h16v14H4z"></path>
+                <path d="M8 9l3 3-3 3"></path>
+                <path d="M13 15h4"></path>
               </svg>
-              方式一：运行 exe
-            </h3>
-            <ol class="steps">
-              <li>下载并解压发布包。</li>
-              <li>双击 <code>算法演示系统.exe</code> 启动程序。</li>
-              <li>在四个页签中查看算法演示，切到“单元测试”可一键运行 44 项用例。</li>
-            </ol>
-            <p class="muted">exe 需在 Windows 本机构建，云端环境不产出 Windows 可执行文件。</p>
-          </div>
-          <div class="download-block">
-            <h3 class="download-block__title">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M8 6l-5 6 5 6"></path>
-                <path d="M16 6l5 6-5 6"></path>
-              </svg>
-              方式二：从源码运行
+              运行程序
             </h3>
             <pre class="code"><code>cd algo_demo
 python main.py</code></pre>
             <p class="muted">运行环境：Python 3.10+，仅需标准库 tkinter，无需第三方依赖。</p>
           </div>
-        </div>
-
-        <div class="checksum">
-          <h3 class="download-block__title">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"></path>
-              <path d="M9 12l2 2 4-4"></path>
-            </svg>
-            SHA256 校验值
-          </h3>
-          <p>下载 exe 后可用以下方式校验完整性，校验值请以实际构建产物为准：</p>
-          <pre class="code"><code>certutil -hashfile 算法演示系统.exe SHA256</code></pre>
-          <!-- 校验值占位符，请替换为 release/SHA256.txt 中的真实值 -->
-          <p class="checksum__value">SHA256：<code data-placeholder="sha256">（待填入实际构建产物的 SHA256）</code></p>
+          <div class="download-block">
+            <h3 class="download-block__title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="9"></circle>
+                <path d="M9 12l2 2 4-4"></path>
+              </svg>
+              运行单元测试
+            </h3>
+            <pre class="code"><code>cd algo_demo
+python -m unittest discover -s tests</code></pre>
+            <p class="muted">应输出 <code>Ran 102 tests ... OK</code>。</p>
+          </div>
         </div>
       </div>
     </section>
@@ -332,7 +315,7 @@ python main.py</code></pre>
     <div class="container footer__inner">
       <p class="footer__brand">算法演示系统</p>
       <p>课程：软件基础实践</p>
-      <p>作者：<span data-placeholder="author">（待填写）</span></p>
+      <p>作者：<span>软件基础实践课程设计</span></p>
       <p class="muted">本页为纯静态展示页，无外部 CDN 与字体依赖，可离线打开。</p>
     </div>
   </footer>
