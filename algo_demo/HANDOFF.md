@@ -199,9 +199,8 @@ scripts\build_exe.bat onefile
 - 已通过 `publish-website` 技能以 `kind=static` 发布成功，**审核中（pending_review）**
 - 预览地址：`https://942o1i2n.sc.monkeycode-ai.online/`
 - slug：`942o1i2n`
-- **ticket（更新凭证）**：`26f683cd7cc342761169ffe699d175cc`
 - 应用名：算法演示系统；作者：anonymous；描述：基于 Python 与 tkinter 的桌面应用，集成三算法课题，附 44 项测试
-- 更新线上版本方式：再次以 `ticket=26f683cd7cc342761169ffe699d175cc` 提交；审核状态可查询 `/v1/status`
+- 更新线上版本方式：需用户明确授权并当次提供凭据；本文件不保存任何更新凭证/令牌；审核状态可查询 `/v1/status`
 
 > 注意：publish-website 有严格触发纪律——**只有用户最新消息明确要求发布**才可再次发布；中间改动应走 deploy-website 本地预览。
 
@@ -268,6 +267,6 @@ cd /workspace/algo_demo/website && python -m http.server 8000
 2. 读 `README.md`（数据权威）+ 本报告
 3. 跑 `python -m unittest discover -s tests`（应 44 OK）
 4. 需要改官网：改 `website/index.html` + `assets/`，本地 `python -m http.server` 预览，用 chromium headless 验溢出/交互
-5. 需要重新发布：用户**明确**说"用 publish-website 发布最新版本"后，带 ticket `26f683cd7cc342761169ffe699d175cc` 提交
+5. 需要重新发布：用户**明确**说"用 publish-website 发布最新版本"后，按用户当次提供的凭据提交（本仓库不保存更新凭证）
 6. 需要出 exe：指导用户在 Windows 跑 `scripts\build_exe.bat onedir`，把 `release/SHA256.txt` 的哈希填回网页占位符
 7. 改动提交：`git add` → 确认无缓存 → commit（参考现有 commit message 风格 `feat(algo_demo): ...`）→ 推送 `git push origin master:main`
