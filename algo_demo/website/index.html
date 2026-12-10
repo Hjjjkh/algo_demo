@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="算法演示系统：基于 Python 与 tkinter 的桌面应用，集成众数（分治）、最优二叉搜索树（动态规划）、带时限作业排序（贪心+并查集）三个算法课题。">
+  <title>算法演示系统 · 软件基础实践</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到主要内容</a>
+
+  <header class="site-header">
+    <nav class="nav" aria-label="主导航">
+      <a class="nav__brand" href="#main">
+        <span class="nav__mark" aria-hidden="true">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 17l5-6 4 4 8-9"></path>
+            <circle cx="3" cy="17" r="1.4"></circle>
+            <circle cx="8" cy="11" r="1.4"></circle>
+            <circle cx="12" cy="15" r="1.4"></circle>
+            <circle cx="20" cy="6" r="1.4"></circle>
+          </svg>
+        </span>
+        算法演示系统
+      </a>
+      <ul class="nav__list">
+        <li><a href="#algorithms">算法课题</a></li>
+        <li><a href="#screenshots">界面截图</a></li>
+        <li><a href="#highlights">技术亮点</a></li>
+        <li><a href="#download">下载与运行</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="main">
+    <!-- 1. 首屏 -->
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="container hero__inner">
+        <p class="hero__badge">
+          <span class="hero__badge-dot" aria-hidden="true"></span>
+          Python · tkinter 桌面应用
+        </p>
+        <h1 id="hero-title" class="hero__title">算法演示系统</h1>
+        <p class="hero__subtitle">
+          一个用 Python 标准库 tkinter 构建的桌面应用，把分治、动态规划、贪心三种算法策略
+          做成可交互、可验证、可演示的图形界面。
+        </p>
+        <div class="hero__actions">
+          <!-- 下载链接为占位符，请替换为你的 exe 真实下载地址 -->
+          <a class="btn btn--primary" href="#" data-placeholder="exe">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3v12"></path>
+              <path d="M7 10l5 5 5-5"></path>
+              <path d="M5 21h14"></path>
+            </svg>
+            下载 exe
+          </a>
+          <!-- 源码包链接为占位符，请替换为你的源码包真实下载地址 -->
+          <a class="btn btn--ghost" href="#" data-placeholder="source">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M8 6l-5 6 5 6"></path>
+              <path d="M16 6l5 6-5 6"></path>
+            </svg>
+            查看源码包
+          </a>
+        </div>
+        <p class="hero__note">零第三方运行时依赖 · 44 项单元测试 · Windows exe 本机构建</p>
+
+        <ul class="stats" aria-label="项目关键数据">
+          <li class="stat">
+            <strong class="stat__value">3</strong>
+            <span class="stat__label">算法课题</span>
+          </li>
+          <li class="stat">
+            <strong class="stat__value">44</strong>
+            <span class="stat__label">单元测试</span>
+          </li>
+          <li class="stat">
+            <strong class="stat__value">2.52</strong>
+            <span class="stat__label">OBST 指导书口径</span>
+          </li>
+          <li class="stat">
+            <strong class="stat__value">3.03</strong>
+            <span class="stat__label">OBST CLRS 口径</span>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 2. 三个算法卡片 -->
+    <section id="algorithms" class="section" aria-labelledby="algorithms-title">
+      <div class="container">
+        <div class="section__head">
+          <p class="section__eyebrow">算法课题</p>
+          <h2 id="algorithms-title" class="section__title">三种经典算法策略</h2>
+          <p class="section__lead">分治、动态规划、贪心，各自解决一类典型问题。</p>
+        </div>
+        <div class="cards">
+          <article class="card" aria-labelledby="card-mode">
+            <span class="card__icon" aria-hidden="true">
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 20V10"></path>
+                <path d="M9 20V4"></path>
+                <path d="M15 20v-7"></path>
+                <path d="M21 20v-12"></path>
+              </svg>
+            </span>
+            <h3 id="card-mode" class="card__title">众数问题</h3>
+            <p class="card__tag">分治法</p>
+            <p class="card__desc">
+              在一个整数多重集中，找出出现次数最多的元素及其重数；存在并列众数时全部输出。
+            </p>
+            <dl class="card__meta">
+              <dt>核心思路</dt>
+              <dd>先排序，取中位数的相等块区间更新最优，再递归左右并剪枝。</dd>
+              <dt>时间复杂度</dt>
+              <dd><code>O(n log n)</code></dd>
+            </dl>
+          </article>
+
+          <article class="card" aria-labelledby="card-obst">
+            <span class="card__icon" aria-hidden="true">
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="5" r="2"></circle>
+                <circle cx="6" cy="19" r="2"></circle>
+                <circle cx="18" cy="19" r="2"></circle>
+                <path d="M12 7v3"></path>
+                <path d="M10.5 10L7 15.5"></path>
+                <path d="M13.5 10L17 15.5"></path>
+              </svg>
+            </span>
+            <h3 id="card-obst" class="card__title">最优二叉搜索树</h3>
+            <p class="card__tag">动态规划</p>
+            <p class="card__desc">
+              给定关键字概率 p 与虚结点概率 q，构造期望搜索成本最小的二叉搜索树。
+            </p>
+            <dl class="card__meta">
+              <dt>核心思路</dt>
+              <dd>e / w / root 三张表按区间长度递增填表，由 root 表还原最优树。</dd>
+              <dt>时间复杂度</dt>
+              <dd><code>O(n³)</code></dd>
+            </dl>
+          </article>
+
+          <article class="card" aria-labelledby="card-job">
+            <span class="card__icon" aria-hidden="true">
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9"></circle>
+                <path d="M12 7v5l3 2"></path>
+              </svg>
+            </span>
+            <h3 id="card-job" class="card__title">带时限的作业排序</h3>
+            <p class="card__tag">贪心 + 并查集</p>
+            <p class="card__desc">
+              每个作业有截止时限与收益，每个时间槽最多安排一个作业，求最大总收益调度。
+            </p>
+            <dl class="card__meta">
+              <dt>核心思路</dt>
+              <dd>按收益降序处理，用并查集找最晚空闲时间槽，占用后并到前一槽。</dd>
+              <dt>时间复杂度</dt>
+              <dd><code>O(n log n + n α(n))</code></dd>
+            </dl>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 界面截图区 -->
+    <section id="screenshots" class="section section--alt" aria-labelledby="screenshots-title">
+      <div class="container">
+        <div class="section__head">
+          <p class="section__eyebrow">界面截图</p>
+          <h2 id="screenshots-title" class="section__title">实际运行的界面</h2>
+          <p class="section__lead">点击任意截图可放大查看。图片均来自程序实际运行。</p>
+        </div>
+        <ul class="gallery">
+          <li class="gallery__item">
+            <button class="gallery__button" type="button"
+                    data-full="assets/img/01_mode.png"
+                    aria-label="放大查看众数页截图">
+              <img src="assets/img/01_mode.png" loading="lazy" width="1280" height="820"
+                   alt="众数问题页签截图：显示众数 2、重数 3，排序序列高亮众数，右侧展示与 Counter 对拍一致，下方为分治递归日志。">
+            </button>
+            <p class="gallery__caption">众数页：众数结果、Counter 对拍与递归日志</p>
+          </li>
+          <li class="gallery__item">
+            <button class="gallery__button" type="button"
+                    data-full="assets/img/02_obst.png"
+                    aria-label="放大查看最优二叉搜索树页截图">
+              <img src="assets/img/02_obst.png" loading="lazy" width="1280" height="820"
+                   alt="最优二叉搜索树页签截图：主结果显示指导书口径平均比较次数，次要结果展示 CLRS 口径期望成本，右侧包含三张表与最优树绘制。">
+            </button>
+            <p class="gallery__caption">最优二叉搜索树页：双口径结果、三表与最优树</p>
+          </li>
+          <li class="gallery__item">
+            <button class="gallery__button" type="button"
+                    data-full="assets/img/03_job.png"
+                    aria-label="放大查看作业排序页截图">
+              <img src="assets/img/03_job.png" loading="lazy" width="1280" height="820"
+                   alt="作业排序页签截图：显示最大总收益、按时间槽的调度序列与丢弃作业，下方为时间槽甘特图和并查集 parent 变化日志。">
+            </button>
+            <p class="gallery__caption">作业排序页：甘特图与并查集 parent 变化</p>
+          </li>
+          <li class="gallery__item">
+            <button class="gallery__button" type="button"
+                    data-full="assets/img/04_test.png"
+                    aria-label="放大查看单元测试页截图">
+              <img src="assets/img/04_test.png" loading="lazy" width="1280" height="820"
+                   alt="单元测试页签截图：点击运行全部测试后，界面显示共 44 项、通过 44、失败 0、错误 0、跳过 0。">
+            </button>
+            <p class="gallery__caption">单元测试页：一键运行 44 项全部通过</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 4. 技术亮点 -->
+    <section id="highlights" class="section" aria-labelledby="highlights-title">
+      <div class="container">
+        <div class="section__head">
+          <p class="section__eyebrow">技术亮点</p>
+          <h2 id="highlights-title" class="section__title">工程细节与质量保障</h2>
+          <p class="section__lead">分层设计、可测性、对拍验证与口径一致性并重。</p>
+        </div>
+        <ul class="features">
+          <li class="feature">
+            <span class="feature__icon" aria-hidden="true">
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+                <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+                <path d="M10 6.5h5a2 2 0 0 1 2 2v5"></path>
+              </svg>
+            </span>
+            <h3 class="feature__title">算法层与界面层分离</h3>
+            <p>algorithms/ 只处理普通数据、不依赖 tkinter，界面层单向依赖算法层，便于测试与复用。</p>
+          </li>
+          <li class="feature">
+            <span class="feature__icon" aria-hidden="true">
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20 6L9 17l-5-5"></path>
+              </svg>
+            </span>
+            <h3 class="feature__title">44 项单元测试</h3>
+            <p>使用标准库 unittest，覆盖正常、边界、异常与随机对拍；命令行与界面均可一键运行。</p>
+          </li>
+          <li class="feature">
+            <span class="feature__icon" aria-hidden="true">
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 12a9 9 0 1 1-3-6.7"></path>
+                <path d="M21 3v5h-5"></path>
+              </svg>
+            </span>
+            <h3 class="feature__title">随机对拍验证</h3>
+            <p>众数与 Counter 对拍、最优二叉树与暴力枚举对拍、作业排序与 O(n²) 朴素贪心对拍，各 200 组。</p>
+          </li>
+          <li class="feature">
+            <span class="feature__icon" aria-hidden="true">
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 7h16"></path>
+                <path d="M4 12h10"></path>
+                <path d="M4 17h6"></path>
+              </svg>
+            </span>
+            <h3 class="feature__title">OBST 两种成本口径</h3>
+            <p>
+              指导书口径 <strong>2.52</strong> = CLRS 口径 <strong>3.03</strong> −
+              Σq <strong>0.51</strong>。系统同时展示两种口径并说明差异来源。
+            </p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 5. 下载与运行 -->
+    <section id="download" class="section section--alt" aria-labelledby="download-title">
+      <div class="container">
+        <div class="section__head">
+          <p class="section__eyebrow">下载与运行</p>
+          <h2 id="download-title" class="section__title">两种方式开始使用</h2>
+          <p class="section__lead">Windows 可直接运行 exe，也可从源码启动。</p>
+        </div>
+        <div class="download-grid">
+          <div class="download-block">
+            <h3 class="download-block__title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 4h16v12H4z"></path>
+                <path d="M2 20h20"></path>
+              </svg>
+              方式一：运行 exe
+            </h3>
+            <ol class="steps">
+              <li>下载并解压发布包。</li>
+              <li>双击 <code>算法演示系统.exe</code> 启动程序。</li>
+              <li>在四个页签中查看算法演示，切到“单元测试”可一键运行 44 项用例。</li>
+            </ol>
+            <p class="muted">exe 需在 Windows 本机构建，云端环境不产出 Windows 可执行文件。</p>
+          </div>
+          <div class="download-block">
+            <h3 class="download-block__title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M8 6l-5 6 5 6"></path>
+                <path d="M16 6l5 6-5 6"></path>
+              </svg>
+              方式二：从源码运行
+            </h3>
+            <pre class="code"><code>cd algo_demo
+python main.py</code></pre>
+            <p class="muted">运行环境：Python 3.10+，仅需标准库 tkinter，无需第三方依赖。</p>
+          </div>
+        </div>
+
+        <div class="checksum">
+          <h3 class="download-block__title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"></path>
+              <path d="M9 12l2 2 4-4"></path>
+            </svg>
+            SHA256 校验值
+          </h3>
+          <p>下载 exe 后可用以下方式校验完整性，校验值请以实际构建产物为准：</p>
+          <pre class="code"><code>certutil -hashfile 算法演示系统.exe SHA256</code></pre>
+          <!-- 校验值占位符，请替换为 release/SHA256.txt 中的真实值 -->
+          <p class="checksum__value">SHA256：<code data-placeholder="sha256">（待填入实际构建产物的 SHA256）</code></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 6. 页脚 -->
+  <footer class="site-footer">
+    <div class="container footer__inner">
+      <p class="footer__brand">算法演示系统</p>
+      <p>课程：软件基础实践</p>
+      <p>作者：<span data-placeholder="author">（待填写）</span></p>
+      <p class="muted">本页为纯静态展示页，无外部 CDN 与字体依赖，可离线打开。</p>
+    </div>
+  </footer>
+
+  <!-- 截图放大弹层（无障碍：可 Esc 关闭，焦点回到触发按钮） -->
+  <div class="lightbox" id="lightbox" hidden>
+    <button class="lightbox__close" type="button" aria-label="关闭放大图片">×</button>
+    <img class="lightbox__img" id="lightbox-img" src="" alt="">
+  </div>
+
+  <script src="assets/js/main.js"></script>
+</body>
+</html>
