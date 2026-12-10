@@ -1,13 +1,11 @@
 """最优二叉搜索树页签。
 
-左侧输入 n、关键字概率 p、虚结点概率 q；
-右侧展示：
-  - 主结果：平均比较次数（指导书口径，textbook_cost）
-  - 次要结果：CLRS 口径期望成本（cost）
-  - 一行说明：两者相差 Σq
-  - e / w / root 三张表（ttk.Treeview）
-  - 最优二叉树（Canvas，实结点画圆，虚结点画方块）
-  - 结构文字描述
+页内包含两个子选项卡：
+
+- “基础算法”：左侧输入 n、关键字概率 p、虚结点概率 q；右侧展示指导书
+  口径主结果、CLRS 口径、e/w/root 三张表、最优树与结构描述。
+- “应用场景：弃用状态查询树”：按算法出现频率（示例数据）构建 OBST，
+  与字母序普通 BST 对比平均比较次数与深度。
 """
 
 from __future__ import annotations
@@ -19,6 +17,14 @@ from typing import Dict, List, Optional, Tuple
 from algorithms.obst import OBSTNode, OBSTResult, optimal_bst
 
 from .common import BaseTab, parse_float_list
+from .scenarios.pqc_obst import (
+    MAX_KEYS,
+    MIN_KEYS,
+    AlgorithmFrequency,
+    ObstScenarioResult,
+    build_obst_scenario,
+    example_frequencies,
+)
 
 EXAMPLE_N = "6"
 EXAMPLE_P = "0.04 0.09 0.08 0.02 0.12 0.14"
@@ -32,10 +38,10 @@ DUMMY_OUTLINE = "#ef6c00"
 EDGE_COLOR = "#78909c"
 
 
-class OBSTTab(BaseTab):
-    """最优二叉搜索树演示页签。"""
+class _OBSTDemoPanel(BaseTab):
+    """最优二叉搜索树基础算法演示面板。"""
 
-    title = "最优二叉搜索树"
+    title = "基础算法"
 
     def __init__(self, master: tk.Misc) -> None:
         self.n_entry: ttk.Entry
@@ -376,3 +382,268 @@ class OBSTTab(BaseTab):
         self.n_entry.insert(0, EXAMPLE_N)
         self.set_text(self.p_text, EXAMPLE_P)
         self.set_text(self.q_text, EXAMPLE_Q)
+
+
+class PqcObstPanel(BaseTab):
+    """弃用状态查询树场景面板（示例数据）。
+
+    输入 6~10 个算法名与示例频率，归一化后构建 OBST，
+    与字母序普通 BST 对比平均比较次数与深度。
+    """
+
+    title = "弃用状态查询树"
+
+    def __init__(self, master: tk.Misc) -> None:
+        self.items_tree: ttk.Treeview
+        self.name_entry: ttk.Entry
+        self.freq_entry: ttk.Entry
+        self.obst_label: ttk.Label
+        self.alpha_label: ttk.Label
+        self.improve_label: ttk.Label
+        self.height_label: ttk.Label
+        self.depth_tree: ttk.Treeview
+        self._last_result: Optional[ObstScenarioResult] = None
+        super().__init__(master)
+
+    # ---- 输入区 ----
+    def build_inputs(self, parent: ttk.Frame) -> None:
+        parent.columnconfigure(0, weight=1)
+        parent.rowconfigure(2, weight=1)
+
+        ttk.Label(
+            parent,
+            text="示例数据：频率仅用于演示，不代表真实流量",
+            foreground="#b71c1c",
+        ).grid(row=0, column=0, sticky="w")
+
+        ttk.Label(parent, text="算法名与示例出现频率（按字典序自动排序）：").grid(
+            row=1, column=0, sticky="w", pady=(4, 2)
+        )
+
+        table_frame = ttk.Frame(parent)
+        table_frame.grid(row=2, column=0, sticky="nsew")
+        table_frame.columnconfigure(0, weight=1)
+        table_frame.rowconfigure(0, weight=1)
+        self.items_tree = ttk.Treeview(
+            table_frame,
+            columns=("name", "freq"),
+            show="headings",
+            height=10,
+        )
+        self.items_tree.heading("name", text="算法名")
+        self.items_tree.heading("freq", text="示例频率")
+        self.items_tree.column("name", width=200, anchor="w")
+        self.items_tree.column("freq", width=100, anchor="center")
+        self.items_tree.grid(row=0, column=0, sticky="nsew")
+        scroll = ttk.Scrollbar(
+            table_frame, orient="vertical", command=self.items_tree.yview
+        )
+        scroll.grid(row=0, column=1, sticky="ns")
+        self.items_tree.configure(yscrollcommand=scroll.set)
+
+        add_frame = ttk.LabelFrame(parent, text="新增一行", padding=6)
+        add_frame.grid(row=3, column=0, sticky="ew", pady=(6, 2))
+        add_frame.columnconfigure(1, weight=1)
+        ttk.Label(add_frame, text="算法名").grid(row=0, column=0, sticky="w")
+        self.name_entry = ttk.Entry(add_frame)
+        self.name_entry.grid(row=1, column=0, sticky="ew", padx=(0, 6))
+        ttk.Label(add_frame, text="示例频率").grid(row=0, column=1, sticky="w")
+        self.freq_entry = ttk.Entry(add_frame, width=10)
+        self.freq_entry.grid(row=1, column=1, sticky="ew", padx=(0, 6))
+        ttk.Button(add_frame, text="添加", command=self._on_add_row).grid(
+            row=1, column=2, sticky="e"
+        )
+
+        ttk.Label(
+            parent,
+            text=(
+                f"数量需 {MIN_KEYS}~{MAX_KEYS} 条；频率为任意正数，\n"
+                "内部归一化为概率；勾选表格行后可点“删除选中”。"
+            ),
+            foreground="#555555",
+            wraplength=260,
+        ).grid(row=4, column=0, sticky="w", pady=(4, 0))
+
+    # ---- 结果区 ----
+    def build_result(self, parent: ttk.Frame) -> None:
+        parent.columnconfigure(0, weight=1)
+        parent.rowconfigure(5, weight=1)
+
+        ttk.Label(parent, text="OBST 平均比较次数", style="KeyValue.TLabel").grid(
+            row=0, column=0, sticky="w"
+        )
+        self.obst_label = ttk.Label(
+            parent, text="（尚未运行）", style="Result.TLabel", foreground="#1b5e20"
+        )
+        self.obst_label.grid(row=1, column=0, sticky="w", pady=(0, 2))
+
+        self.alpha_label = ttk.Label(parent, text="字母序普通 BST 平均比较次数：（尚未运行）")
+        self.alpha_label.grid(row=2, column=0, sticky="w")
+        self.improve_label = ttk.Label(parent, text="相对改善：（尚未运行）")
+        self.improve_label.grid(row=3, column=0, sticky="w")
+        self.height_label = ttk.Label(parent, text="树高（OBST / 字母序）：（尚未运行）")
+        self.height_label.grid(row=4, column=0, sticky="w", pady=(0, 6))
+
+        depth_frame = ttk.LabelFrame(parent, text="逐算法深度对比（示例数据）", padding=4)
+        depth_frame.grid(row=5, column=0, sticky="nsew")
+        depth_frame.columnconfigure(0, weight=1)
+        depth_frame.rowconfigure(0, weight=1)
+        self.depth_tree = ttk.Treeview(
+            depth_frame,
+            columns=("name", "prob", "obst", "alpha"),
+            show="headings",
+            height=10,
+        )
+        for key, text, width, anchor in (
+            ("name", "算法名", 180, "w"),
+            ("prob", "归一化概率", 110, "center"),
+            ("obst", "OBST 深度", 100, "center"),
+            ("alpha", "字母序深度", 110, "center"),
+        ):
+            self.depth_tree.heading(key, text=text)
+            self.depth_tree.column(key, width=width, anchor=anchor)
+        self.depth_tree.grid(row=0, column=0, sticky="nsew")
+        scroll = ttk.Scrollbar(
+            depth_frame, orient="vertical", command=self.depth_tree.yview
+        )
+        scroll.grid(row=0, column=1, sticky="ns")
+        self.depth_tree.configure(yscrollcommand=scroll.set)
+
+    def extra_buttons(self, parent: ttk.Frame) -> None:
+        ttk.Button(
+            parent, text="删除选中", width=12, command=self._on_delete_selected
+        ).pack(fill="x", pady=3)
+
+    # ---- 表格操作 ----
+    def _on_add_row(self) -> None:
+        try:
+            item = self._read_entry_item()
+        except ValueError as exc:
+            self.show_error("输入有误", str(exc))
+            return
+        self._insert_item(item)
+        for entry in (self.name_entry, self.freq_entry):
+            entry.delete(0, "end")
+
+    def _read_entry_item(self) -> AlgorithmFrequency:
+        name = self.name_entry.get().strip()
+        if not name:
+            raise ValueError("算法名不能为空。")
+        raw_freq = self.freq_entry.get().strip()
+        if not raw_freq:
+            raise ValueError("示例频率不能为空。")
+        try:
+            freq = float(raw_freq)
+        except ValueError as exc:
+            raise ValueError(f"示例频率必须是数字：{raw_freq!r}") from exc
+        if freq <= 0:
+            raise ValueError("示例频率必须为正数。")
+        return AlgorithmFrequency(name, freq)
+
+    def _insert_item(self, item: AlgorithmFrequency) -> None:
+        self.items_tree.insert("", "end", values=(item.name, f"{item.frequency:g}"))
+
+    def _on_delete_selected(self) -> None:
+        for iid in self.items_tree.selection():
+            self.items_tree.delete(iid)
+
+    # ---- 运行 ----
+    def run(self) -> None:
+        items: List[AlgorithmFrequency] = []
+        for iid in self.items_tree.get_children():
+            values = self.items_tree.item(iid, "values")
+            if not values:
+                continue
+            name = str(values[0]).strip()
+            try:
+                freq = float(values[1])
+            except (TypeError, ValueError) as exc:
+                raise ValueError(f"表格行数据非法：{values!r}") from exc
+            items.append(AlgorithmFrequency(name, freq))
+        if not items:
+            raise ValueError("算法清单为空，请先添加算法或点“载入示例”。")
+        result = build_obst_scenario(items)
+        self._last_result = result
+        self._render(result)
+
+    def _render(self, result: ObstScenarioResult) -> None:
+        self.obst_label.configure(text=f"{result.obst_cost:.4f}")
+        self.alpha_label.configure(
+            text=f"字母序普通 BST 平均比较次数：{result.alphabetic_cost:.4f}"
+        )
+        self.improve_label.configure(
+            text=(
+                f"相对改善：{result.improvement:.4f}"
+                f"（{result.improvement_ratio * 100:.2f}%）"
+            )
+        )
+        self.height_label.configure(
+            text=(
+                f"树高（OBST / 字母序）：{result.obst_height} / "
+                f"{result.alphabetic_height}"
+            )
+        )
+
+        self.depth_tree.delete(*self.depth_tree.get_children())
+        for entry in result.entries:
+            self.depth_tree.insert(
+                "",
+                "end",
+                values=(
+                    entry.name,
+                    f"{entry.probability:.4f}",
+                    entry.obst_depth,
+                    entry.alphabetic_depth,
+                ),
+            )
+
+        self.clear_log()
+        self.append_log("[示例数据] 频率为本页示例，不代表真实流量统计。")
+        self.append_log(
+            f"[归一化] 共 {len(result.entries)} 个算法，概率和 = 1；"
+            "虚结点概率全取 0。"
+        )
+        self.append_log(
+            f"[OBST] 平均比较次数 = {result.obst_cost:.4f}，树高 = {result.obst_height}。"
+        )
+        self.append_log(
+            f"[字母序普通 BST] 平均比较次数 = {result.alphabetic_cost:.4f}，"
+            f"树高 = {result.alphabetic_height}。"
+        )
+        self.append_log(
+            f"[改善] 相对字母序退化链减少 {result.improvement:.4f} 次比较"
+            f"（{result.improvement_ratio * 100:.2f}%）。"
+        )
+
+    # ---- 清空 / 示例 ----
+    def clear(self) -> None:
+        self.items_tree.delete(*self.items_tree.get_children())
+        self.depth_tree.delete(*self.depth_tree.get_children())
+        self.obst_label.configure(text="（尚未运行）")
+        self.alpha_label.configure(text="字母序普通 BST 平均比较次数：（尚未运行）")
+        self.improve_label.configure(text="相对改善：（尚未运行）")
+        self.height_label.configure(text="树高（OBST / 字母序）：（尚未运行）")
+        self._last_result = None
+
+    def load_example(self) -> None:
+        """载入内置 8 条示例算法与示例频率（示例数据）。"""
+        self.items_tree.delete(*self.items_tree.get_children())
+        for item in example_frequencies():
+            self._insert_item(item)
+
+
+class OBSTTab(ttk.Frame):
+    """最优二叉搜索树页签：基础算法 + 弃用状态查询树场景。"""
+
+    def __init__(self, master: tk.Misc) -> None:
+        super().__init__(master, padding=6)
+        self.columnconfigure(0, weight=1)
+        self.rowconfigure(0, weight=1)
+
+        notebook = ttk.Notebook(self)
+        notebook.grid(row=0, column=0, sticky="nsew")
+
+        self.demo_panel = _OBSTDemoPanel(notebook)
+        self.obst_scenario_panel = PqcObstPanel(notebook)
+        notebook.add(self.demo_panel, text="基础算法")
+        notebook.add(self.obst_scenario_panel, text="应用场景：弃用状态查询树")
