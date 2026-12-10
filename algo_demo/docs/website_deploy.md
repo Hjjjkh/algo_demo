@@ -163,11 +163,10 @@ wrangler pages deploy website --project-name algo-demo
 
 | 检查项 | 说明 |
 |---|---|
-| 首屏两个按钮 | `href` 占位符是否已替换为真实下载地址 |
+| 首屏两个按钮 | 源码按钮的 `href` 是否已替换为真实仓库地址 |
 | 截图放大 | 点击任意截图可放大，Esc 可关闭 |
 | 离线可用 | 断网后刷新，页面样式与图片仍正常 |
 | 移动端 | 用浏览器开发者工具切换到手机宽度检查排版 |
-| 校验值 | SHA256 占位是否已填入本机构建产物的真实值 |
 
 ---
 
@@ -177,7 +176,6 @@ wrangler pages deploy website --project-name algo-demo
 
 | 占位 | 位置 | 替换为 |
 |---|---|---|
-| `data-placeholder="exe"` 的 `href="#"` | 首屏“下载 exe”按钮 | exe 的真实下载地址 |
-| `data-placeholder="source"` 的 `href="#"` | 首屏“查看源码包”按钮 | 源码包的真实下载地址 |
-| `data-placeholder="sha256"` | 下载区校验值 | 本机构建产物的 SHA256 |
-| `data-placeholder="author"` | 页脚作者 | 你的姓名/学号 |
+| `data-placeholder="repo"` 的 `href="#"` | 首屏“查看源码与运行方式”按钮 | 源码仓库地址 |
+
+> exe 不通过展示页分发，仅作为课程答辩的本地备份。展示页只提供源码运行与测试说明，因此无需填写下载地址与 SHA256。

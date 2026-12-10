@@ -188,4 +188,4 @@ set TMP=D:\temp
 certutil -hashfile release\算法演示系统.exe SHA256
 ```
 
-输出应与 `SHA256.txt` 中记录一致。官网展示页的校验值占位也应由该文件填入。
+输出应与 `SHA256.txt` 中记录一致。exe 不通过展示页分发，仅作为课程答辩的本地备份；`SHA256.txt` 用于本机校验，无需填入网站。
